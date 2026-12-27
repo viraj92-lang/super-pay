@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUPER PAY</title>
+  <style>
+    :root {
+      --bg-top: #e2e8f0; --bg-mid: #f1f5f9; --bg-bottom: #e8eef5;
+      --card-bg: #ffffff; --card-border: #cbd5e1; --input-bg: #f8fafc;
+      --input-border: #cbd5e1; --text: #0f172a; --muted: #475569;
+      --accent-blue: #0f2942; --accent-link: #1d4ed8;
+      --accent-grad: linear-gradient(135deg, #0f2942 0%, #1e40af 100%);
+      --accent-glow: rgba(30, 64, 175, 0.16); --tag-bg: #eff6ff;
+      --tag-text: #0f2942; --tag-border: #bfdbfe;
+      --shadow-card: 0 12px 30px rgba(15, 41, 66, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh;
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-mid) 45%, var(--bg-bottom));
+    }
+    .auth-shell { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
+    .auth-card {
+      width: 100%; max-width: 420px; padding: 36px 26px 26px;
+      border-radius: 22px; background: var(--card-bg); border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-card);
+    }
+    .brand { margin: 0; text-align: center; font-size: 30px; font-weight: 900; letter-spacing: 0.08em; }
+    .brand span { color: var(--accent-blue); }
+    .subtitle { margin: 8px 0 22px; text-align: center; color: var(--muted); font-size: 14px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+    .input-group {
+      display: flex; align-items: center; height: 48px; border-radius: 12px;
+      background: var(--input-bg); border: 1px solid var(--input-border); overflow: hidden;
+    }
+    .input-group:focus-within { border-color: var(--accent-link); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .prefix {
+      display: inline-flex; align-items: center; gap: 7px; height: 100%; padding: 0 12px;
+      font-weight: 700; font-size: 13.5px; border-right: 1px solid var(--input-border);
+    }
+    .flag-badge {
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      background: var(--tag-bg); color: var(--tag-text); border: 1px solid var(--tag-border);
+    }
+    .input-group input {
+      flex: 1; width: 100%; height: 100%; padding: 0 13px; border: 0;
+      background: transparent; color: var(--text); font-size: 15px; outline: none;
+    }
+    .toggle-password {
+      height: 100%; padding: 0 13px; border: 0; background: transparent;
+      color: var(--muted); cursor: pointer; font-weight: 700; font-size: 12px;
+    }
+    .submit-btn {
+      width: 100%; height: 48px; margin-top: 6px; border: 0; border-radius: 12px;
+      background: var(--accent-grad); color: #ffffff; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .status { min-height: 20px; margin-top: 10px; font-size: 13px; color: #b91c1c; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="auth-shell">
+    <main class="auth-card">
+      <h1 class="brand">SUPER <span>PAY</span></h1>
+      <p class="subtitle">Login with your registered account</p>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginMobile">Mobile Number</label>
+          <div class="input-group">
+            <span class="prefix"><span class="flag-badge">IN</span> +91</span>
+            <input id="loginMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="input-group">
+            <input id="loginPassword" type="password" placeholder="Enter your password" required />
+            <button type="button" class="toggle-password" id="togglePassBtn">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Login</button>
+        <p class="status" id="loginStatus" role="alert"></p>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const passInput = document.getElementById("loginPassword");
+    document.getElementById("togglePassBtn").addEventListener("click", (e) => {
+      const isPwd = passInput.type === "password";
+      passInput.type = isPwd ? "text" : "password";
+      e.currentTarget.textContent = isPwd ? "Hide" : "Show";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("loginStatus");
+      status.textContent = "";
+
+      const mobile = document.getElementById("loginMobile").value.trim();
+      const password = passInput.value;
+
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mobile, password }),
+      });
+
+      if (res.status === 404) {
+        document.body.innerHTML = "<main style='font-family:sans-serif;padding:40px'><h1>404</h1><p>Not Found</p></main>";
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        status.textContent = data.error || "Invalid credentials.";
+        return;
+      }
+
+      window.location.replace("/app");
+    });
+  </script>
+</body>
+</html>
